@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>perfectieps.website | Money Transfer</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f9fc;color:#1e293b;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:480px;margin:auto;padding:18px 16px 40px}
+header{padding:12px 4px 16px}
+.brand{font-size:26px;font-weight:800;color:#8d315c}
+.sub{font-size:13px;color:#64748b;margin-top:4px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:20px;box-shadow:0 4px 20px rgba(15,23,42,.04)}
+h2{font-size:18px;margin:0 0 12px;color:#0f172a}
+h3{font-size:14px;margin:18px 0 8px;color:#8d315c;border-bottom:1px solid #f1f5f9;padding-bottom:6px}
+label{display:block;font-size:13px;font-weight:600;margin:13px 0 6px;color:#334155}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{border:1.5px solid #e2e8f0;background:#fff;border-radius:14px;padding:12px 10px;text-align:left;cursor:pointer;font-size:14px;font-weight:700;color:#1e293b}
+.pill.active{border-color:#8d315c;background:#fff0f6;color:#8d315c}
+.soon{margin-top:8px;background:#f1f5f9;color:#64748b;font-size:12px;padding:8px 12px;border-radius:10px}
+.sel-wrap{display:flex;align-items:center;gap:8px}
+.badge{background:#fff0f6;border:1px solid #e6d5de;color:#8d315c;font-weight:800;font-size:14px;padding:13px 10px;border-radius:12px;min-width:52px;text-align:center;flex-shrink:0}
+select,input{width:100%;padding:13px 14px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;font-size:15px;color:#0f172a}
+input:focus,select:focus{outline:none;border-color:#8d315c}
+.in-grp{position:relative;display:flex;align-items:center}
+.prefix{position:absolute;left:14px;font-weight:700;color:#8d315c;font-size:15px}
+.in-grp input{padding-left:48px;font-weight:700;font-size:18px}
+.box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin-top:16px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:7px 0;font-size:13px;gap:10px}
+.row span{color:#64748b}
+.row strong{color:#0f172a;font-size:14px;text-align:right}
+.lbl{font-size:12px;color:#64748b}
+.val{font-size:24px;font-weight:800;color:#8d315c;margin-top:2px}
+.tot{font-size:22px;font-weight:800;color:#0f172a;margin-top:2px}
+.stat{font-size:11px;color:#94a3b8;margin-top:8px}
+.btn{width:100%;padding:15px;border:0;border-radius:14px;background:#8d315c;color:#fff;font-weight:700;font-size:15px;margin-top:16px;cursor:pointer}
+.btn2{width:100%;padding:13px;border:1px solid #e2e8f0;border-radius:14px;background:#fff;color:#475569;font-weight:600;font-size:14px;margin-top:10px;cursor:pointer}
+.btn-wa{width:100%;padding:15px;border-radius:14px;background:#16a34a;color:#fff;font-weight:700;font-size:15px;margin-top:14px;display:block;text-align:center;text-decoration:none}
+.copy{padding:7px 12px;font-size:12px;margin-top:6px;border:0;border-radius:8px;background:#8d315c;color:#fff;font-weight:600;cursor:pointer}
+.hidden{display:none}
+.qr{text-align:center;background:#fff;border:1.5px dashed #cbd5e1;border-radius:16px;padding:16px;margin:14px 0}
+.qr img{max-width:250px;width:100%;border-radius:12px;display:block;margin:0 auto}
+.upi{background:#fff0f6;border:1px solid #e6d5de;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:700;margin-top:10px;display:inline-block}
+.note{background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:12px;padding:12px;border-radius:12px;margin-top:12px;line-height:1.45}
+footer{text-align:center;color:#94a3b8;font-size:11px;padding:18px 8px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">perfectieps.website</div>
+  <div class="sub">Money Transfer · The best solution for LDR Couples</div>
+</header>
+
+<section class="card" id="step1">
+  <label style="margin-top:0">Sending country</label>
+  <div class="pills">
+    <button type="button" class="pill active" id="pillIDR">🇮🇩 Indonesia (IDR)</button>
+    <button type="button" class="pill" id="pillINR">🇮🇳 India (INR)</button>
+  </div>
+  <div class="soon">🇲🇾 Malaysia &amp; 🇵🇭 Philippines — Coming soon</div>
+
+  <label>Amount to send</label>
+  <div class="in-grp">
+    <span class="prefix" id="prefix">Rp</span>
+    <input id="amount" type="number" min="1" value="500000">
+  </div>
+
+  <label>Recipient country</label>
+  <div class="sel-wrap">
+    <div class="badge" id="badge">₹</div>
+    <select id="recipient"></select>
+  </div>
+
+  <div class="box">
+    <div class="row"><span>Exchange rate</span><strong id="rate" style="color:#8d315c">Loading...</strong></div>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0">
+    <div class="lbl">Recipient gets</div>
+    <div class="val" id="gets">—</div>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0">
+    <div class="row"><span>Transfer amount</span><strong id="sendTxt">—</strong></div>
+    <div class="row"><span>Admin fee</span><strong id="feeTxt">—</strong></div>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0">
+    <div class="lbl">Total payment</div>
+    <div class="tot" id="totTxt">—</div>
+    <div class="stat" id="status">Fetching rates...</div>
+  </div>
+
+  <button type="button" class="btn" id="to2">Continue to Details</button>
+</section>
+
+<section class="card hidden" id="step2">
+  <h2>Sender &amp; Recipient Details</h2>
+  <div class="sub">Enter bank or e-wallet details accurately (Wise format).</div>
+
+  <h3>Sender Details</h3>
+  <label>Sender full name *</label>
+  <input id="sName" type="text" placeholder="Enter sender full name">
+  <label>Sender WhatsApp number *</label>
+  <input id="sPhone" type="tel" placeholder="Example: +6281234567890">
+
+  <h3>Recipient Details (<span id="destLbl">India</span>)</h3>
+  <label>Recipient full name *</label>
+  <input id="rName" type="text" placeholder="Full name matching bank/wallet account">
+  <label>Recipient email (optional)</label>
+  <input id="rEmail" type="email" placeholder="recipient@email.com">
+  <div id="bankFields"></div>
+
+  <button type="button" class="btn" id="to3">Continue to Payment</button>
+  <button type="button" class="btn2" id="back1">Back to Calculator</button>
+</section>
+
+<section class="card hidden" id="step3">
+  <h2>Payment</h2>
+  <div class="box" style="margin-top:0">
+    <div class="row"><span>Sender</span><strong id="sumS">—</strong></div>
+    <div class="row"><span>Recipient</span><strong id="sumR">—</strong></div>
+    <div class="row"><span>Recipient gets</span><strong id="sumG">—</strong></div>
+    <hr style="border:0;border-top:1px solid #e2e8f0;margin:10px 0">
+    <div class="lbl">Total to pay (Amount + Admin fee):</div>
+    <div class="val" id="sumT">—</div>
+  </div>
+
+  <div class="qr hidden" id="qrID">
+    <div style="font-weight:700;color:#8d315c;margin-bottom:8px">Scan QRIS — perfectieps.website</div>
+    <img src="qr-indonesia.jpeg" onerror="this.onerror=null;this.src='qr-indonesia.jpg';" alt="QRIS">
+    <div class="sub" style="margin-top:8px">Supports all Indonesian Mobile Banking &amp; E-Wallets</div>
+  </div>
+
+  <div class="qr hidden" id="qrIN">
+    <div style="font-weight:700;color:#8d315c;margin-bottom:8px">Scan UPI QR — Arif Iqbal</div>
+    <img src="qr-india.jpeg" onerror="this.onerror=null;this.src='qr-india.jpg';" alt="UPI QR">
+    <div><span class="upi">arifiqbal695@okhdfcbank</span><br><button type="button" class="copy" id="copyUpi">Copy UPI ID</button></div>
+    <div class="sub" style="margin-top:8px">Scan with GPay, PhonePe, Paytm, or any UPI app</div>
+  </div>
+
+  <div class="note"><strong>Important:</strong> Transfer the exact <strong>Total to pay</strong> amount above and take a <strong>screenshot of your payment receipt</strong> before clicking the confirmation button below.</div>
+
+  <a class="btn-wa" id="waBtn" href="#" target="_blank" rel="noopener noreferrer">Confirm Payment Proof (WhatsApp)</a>
+  <button type="button" class="btn2" id="back2">Edit Details</button>
+</section>
+
+<footer>Exchange rate source: ExchangeRate-API · perfectieps.website</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

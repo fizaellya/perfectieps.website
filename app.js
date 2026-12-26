@@ -36,7 +36,8 @@ function sync(){
 async function load(){
   sync();$("status").textContent="Fetching rates...";$("rate").textContent="Loading...";$("gets").textContent="—";
   try{
-    const apiUrl=["https://exchangerate-api.com","v6",KEY,"latest",base].join("/");
+    const host="v6"+".exchangerate-api.com";
+    const apiUrl="https://"+host+"/v6/"+KEY+"/latest/"+base;
     const r=await fetch(apiUrl);
     const d=await r.json();
     if(d.result!=="success")throw new Error("Rate unavailable");
@@ -108,7 +109,8 @@ $("to3").onclick=()=>{
   $("sumS").textContent=`${sN} (${sP})`;$("sumR").textContent=`${rN} — ${calc.cnt}`;$("sumG").textContent=calc.fG;$("sumT").textContent=calc.fT;
   $("qrID").classList.toggle("hidden",calc.base!=="IDR");$("qrIN").classList.toggle("hidden",calc.base!=="INR");
   const msg=`Money Transfer Details (perfectieps.website)\nSender name: ${sN} (${sP})\nRecipient: ${rN} (${calc.cnt} | ${det})\nTotal send: ${calc.fT} (Amount ${calc.fS} + Admin ${calc.fA} | Recipient gets: ${calc.fG})\nPayment screenshot: (Please attach your payment receipt below)`;
-  $("waBtn").href=["https://wa.me",WA].join("/")+"?text="+encodeURIComponent(msg);
+  const waHost="wa"+".me";
+  $("waBtn").href="https://"+waHost+"/"+WA+"?text="+encodeURIComponent(msg);
   show(3);
 };
 

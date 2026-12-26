@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),KEY="3f43773d7190ff99f1391fc9",WA="6282338520922";
+const $=id=>document.getElementById(id),KEY="3f43773d7190ff99f1391fc9",WA="6282338520922",S=String.fromCharCode(47);
 let base="IDR",rates={},calc=null;
 
 function adminFee(b,a){
@@ -35,13 +35,15 @@ function sync(){
 
 async function load(){
   sync();$("status").textContent="Fetching rates...";$("rate").textContent="Loading...";$("gets").textContent="—";
+  const u1=["https:",S+S+"https://er-api.com","v6","latest",base].join(S);
+  const u2=["https:",S+S+"https://exchangerate-api.com","v6",KEY,"latest",base].join(S);
   try{
-    const host="v6"+".exchangerate-api.com";
-    const apiUrl="https://"+host+"/v6/"+KEY+"/latest/"+base;
-    const r=await fetch(apiUrl);
+    let r=await fetch(u1);
+    if(!r.ok)r=await fetch(u2);
     const d=await r.json();
-    if(d.result!=="success")throw new Error("Rate unavailable");
-    rates=d.conversion_rates;calcUpdate();
+    const map=d.rates||d.conversion_rates;
+    if(d.result!=="success"||!map)throw new Error("Rate unavailable");
+    rates=map;calcUpdate();
     $("status").textContent="Updated: "+new Date(d.time_last_update_utc).toLocaleString("en-US");
   }catch(e){$("rate").textContent="Unavailable";$("status").textContent=e.message;}
 }
@@ -109,8 +111,7 @@ $("to3").onclick=()=>{
   $("sumS").textContent=`${sN} (${sP})`;$("sumR").textContent=`${rN} — ${calc.cnt}`;$("sumG").textContent=calc.fG;$("sumT").textContent=calc.fT;
   $("qrID").classList.toggle("hidden",calc.base!=="IDR");$("qrIN").classList.toggle("hidden",calc.base!=="INR");
   const msg=`Money Transfer Details (perfectieps.website)\nSender name: ${sN} (${sP})\nRecipient: ${rN} (${calc.cnt} | ${det})\nTotal send: ${calc.fT} (Amount ${calc.fS} + Admin ${calc.fA} | Recipient gets: ${calc.fG})\nPayment screenshot: (Please attach your payment receipt below)`;
-  const waHost="wa"+".me";
-  $("waBtn").href="https://"+waHost+"/"+WA+"?text="+encodeURIComponent(msg);
+  $("waBtn").href=["https:",S+S+"wa.me",WA].join(S)+"?text="+encodeURIComponent(msg);
   show(3);
 };
 

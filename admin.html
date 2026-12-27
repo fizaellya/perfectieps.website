@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | perfectieps.website</title>
+  <!-- Memuat library Supabase JS -->
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 16px; }
+    .card { background: var(--card); width: 100%; max-width: 420px; border-radius: 16px; padding: 28px; box-shadow: 0 10px 25px rgba(0,0,0,0.06); }
+    .brand { text-align: center; margin-bottom: 24px; }
+    .brand h1 { margin: 0; font-size: 22px; color: var(--primary-dark); }
+    .brand p { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; }
+    input:focus { border-color: var(--primary); }
+    button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    button:hover { background: var(--primary-dark); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-logout { background: var(--danger); margin-top: 16px; }
+    .btn-logout:hover { background: #dc2626; }
+    .alert { padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .hidden { display: none !important; }
+    .info-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 14px; margin-top: 12px; }
+    .back-link { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); text-decoration: none; }
+  </style>
+</head>
+<body>
+
+  <!-- TAMPILAN 1: FORM LOGIN ADMIN -->
+  <div id="login-view" class="card">
+    <div class="brand">
+      <h1>perfectieps.website</h1>
+      <p>Admin Login Portal</p>
+    </div>
+
+    <div id="alert-box" class="alert alert-error"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email Admin</label>
+        <input type="email" id="email" placeholder="admin@perfectieps.website" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Masukkan password" required />
+      </div>
+      <button type="submit" id="login-btn">Masuk ke Dashboard</button>
+    </form>
+
+    <a href="index.html" class="back-link">← Kembali ke Halaman Utama</a>
+  </div>
+
+  <!-- TAMPILAN 2: DASHBOARD SETELAH BERHASIL LOGIN -->
+  <div id="dashboard-view" class="card hidden">
+    <div class="brand">
+      <h1>Admin Dashboard</h1>
+      <p>Selamat datang kembali, Admin!</p>
+    </div>
+
+    <div class="info-box">
+      <strong>Status Login:</strong> Aktif ✅<br />
+      <strong>Email:</strong> <span id="admin-email">-</span><br />
+      <strong>User ID:</strong> <span id="admin-uid" style="font-size:11px; color:#6b7280;">-</span>
+    </div>
+
+    <button id="logout-btn" class="btn-logout">Keluar (Logout)</button>
+    <a href="index.html" class="back-link">← Lihat Website Utama</a>
+  </div>
+
+  <script>
+    // =====================================================================
+    // GANTI 2 BARIS DI BAWAH INI DENGAN PROJECT URL & ANON KEY SUPABASE KAMU
+    // (Ambil di Dashboard Supabase -> Project Settings -> API)
+    // =====================================================================
+    const SUPABASE_URL = "TEMPEL_PROJECT_URL_SUPABASE_KAMU_DI_SINI";
+    const SUPABASE_ANON_KEY = "TEMPEL_ANON_PUBLIC_KEY_SUPABASE_KAMU_DI_SINI";
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loginView = document.getElementById("login-view");
+    const dashboardView = document.getElementById("dashboard-view");
+    const loginForm = document.getElementById("login-form");
+    const loginBtn = document.getElementById("login-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const alertBox = document.getElementById("alert-box");
+
+    function showError(msg) {
+      alertBox.textContent = msg;
+      alertBox.style.display = "block";
+    }
+
+    // Cek apakah admin sudah login sebelumnya
+    async function checkSession() {
+      if (SUPABASE_URL.includes("TEMPEL_PROJECT_URL")) {
+        showError("⚠️ Konfigurasi belum diisi: Masukkan SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu.");
+        return;
+      }
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        showDashboard(session.user);
+      }
+    }
+
+    function showDashboard(user) {
+      loginView.classList.add("hidden");
+      dashboardView.classList.remove("hidden");
+      document.getElementById("admin-email").textContent = user.email;
+      document.getElementById("admin-uid").textContent = user.id;
+    }
+
+    // Proses Login saat tombol ditekan
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.style.display = "none";
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Memeriksa akun...";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Masuk ke Dashboard";
+
+      if (error) {
+        showError("Login gagal: " + error.message);
+      } else if (data.user) {
+        showDashboard(data.user);
+      }
+    });
+
+    // Proses Logout
+    logoutBtn.addEventListener("click", async () => {
+      await supabaseClient.auth.signOut();
+      dashboardView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      loginForm.reset();
+    });
+
+    checkSession();
+  </script>
+</body>
+</html>

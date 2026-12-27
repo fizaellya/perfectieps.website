@@ -144,5 +144,14 @@ footer{text-align:center;color:#94a3b8;font-size:11px;padding:18px 8px}
 <footer>Exchange rate source: ExchangeRate-API · perfectieps.website</footer>
 </main>
 <script src="app.js?v=4"></script>
+  <script>
+  const rSel = document.getElementById("recipient"), aIn = document.getElementById("amount"), gEl = document.getElementById("gets");
+  rSel.parentElement.insertAdjacentHTML("afterend", '<label>Recipient gets</label><div class="in-grp"><span class="prefix" id="p2">₹</span><input id="gIn" type="number" step="any"></div>');
+  gEl.style.display = "none"; gEl.previousElementSibling.style.display = "none";
+  document.getElementById("gIn").oninput = e => { aIn.value = Math.ceil((+e.target.value || 0) / (rates[rSel.value] || 1)); calcUpdate(); };
+  const sync2 = () => { document.getElementById("p2").textContent = document.getElementById("badge").textContent; document.getElementById("gIn").value = ((+aIn.value || 0) * (rates[rSel.value] || 0)).toFixed(2); };
+  aIn.addEventListener("input", sync2); rSel.addEventListener("change", sync2); sync2();
+</script>
+
 </body>
 </html>

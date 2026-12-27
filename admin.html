@@ -25,15 +25,14 @@
     label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
     input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; outline: none; }
     input:focus { border-color: var(--primary); }
-    button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer; }
     button:hover { background: var(--primary-dark); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-logout { background: var(--danger); margin-top: 16px; }
-    .btn-logout:hover { background: #dc2626; }
     .alert { padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
     .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
     .hidden { display: none !important; }
-    .info-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 14px; margin-top: 12px; }
+    .info-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 14px; margin-top: 12px; line-height: 1.6; }
     .back-link { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); text-decoration: none; }
   </style>
 </head>
@@ -80,12 +79,10 @@
     <a href="index.html" class="back-link">← Lihat Website Utama</a>
   </div>
 
-  <!-- Memuat library Supabase di bagian bawah agar tampilan langsung muncul cepat -->
-  <script src="https://unpkg.com"></script>
   <script>
     const PROJECT_ID = "clrhkrqoecyyhmabuivs";
-    const SUPABASE_URL = "https://" + PROJECT_ID + ".supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_Hn47r4XkB13Hi1-p09jtbQ_qTaZ9MBb";
+    const ANON_KEY = "sb_publishable_Hn47r4XkB13Hi1-p09jtbQ_qTaZ9MBb";
+    const AUTH_ENDPOINT = "https://" + PROJECT_ID + ".supabase.co/auth/v1/token?grant_type=password";
 
     const loginView = document.getElementById("login-view");
     const dashboardView = document.getElementById("dashboard-view");
@@ -106,28 +103,18 @@
       document.getElementById("admin-uid").textContent = user.id;
     }
 
-    let supabaseClient = null;
-    if (window.supabase && window.supabase.createClient) {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    } else {
-      showError("Gagal memuat sistem Supabase. Periksa koneksi internet lalu refresh halaman.");
-    }
-
-    async function checkSession() {
-      if (!supabaseClient) return;
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        showDashboard(session.user);
+    // Cek sesi tersimpan di browser
+    const savedUser = localStorage.getItem("admin_user");
+    if (savedUser) {
+      try {
+        showDashboard(JSON.parse(savedUser));
+      } catch (e) {
+        localStorage.removeItem("admin_user");
       }
     }
 
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!supabaseClient) {
-        showError("Sistem Supabase belum siap. Coba refresh halaman.");
-        return;
-      }
-
       alertBox.style.display = "none";
       loginBtn.disabled = true;
       loginBtn.textContent = "Memeriksa akun...";
@@ -136,36 +123,40 @@
       const password = document.getElementById("password").value;
 
       try {
-        const { data, error } = await supabaseClient.auth.signInWithPassword({
-          email: email,
-          password: password
+        const res = await fetch(AUTH_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": ANON_KEY
+          },
+          body: JSON.stringify({ email: email, password: password })
         });
 
+        const data = await res.json();
         loginBtn.disabled = false;
         loginBtn.textContent = "Masuk ke Dashboard";
 
-        if (error) {
-          showError("Login gagal: " + error.message);
-        } else if (data && data.user) {
+        if (!res.ok) {
+          showError("Login gagal: " + (data.error_description || data.msg || "Email atau password salah"));
+        } else if (data.user) {
+          localStorage.setItem("admin_user", JSON.stringify(data.user));
+          localStorage.setItem("admin_token", data.access_token);
           showDashboard(data.user);
         }
       } catch (err) {
         loginBtn.disabled = false;
         loginBtn.textContent = "Masuk ke Dashboard";
-        showError("Terjadi gangguan jaringan: " + err.message);
+        showError("Koneksi ke Supabase terhambat: " + err.message);
       }
     });
 
-    logoutBtn.addEventListener("click", async () => {
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem("admin_user");
+      localStorage.removeItem("admin_token");
       dashboardView.classList.add("hidden");
       loginView.classList.remove("hidden");
       loginForm.reset();
     });
-
-    checkSession();
   </script>
 </body>
 </html>

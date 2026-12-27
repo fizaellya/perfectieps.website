@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Panel | perfectieps.website</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     :root {
       --primary: #10b981;
@@ -52,7 +51,7 @@
     <form id="login-form">
       <div class="form-group">
         <label for="email">Email Admin</label>
-        <input type="email" id="email" placeholder="admin@perfectieps.website" required />
+        <input type="email" id="email" placeholder="Masukkan email admin" required />
       </div>
       <div class="form-group">
         <label for="password">Password</label>
@@ -81,11 +80,12 @@
     <a href="index.html" class="back-link">← Lihat Website Utama</a>
   </div>
 
+  <!-- Memuat library Supabase di bagian bawah agar tampilan langsung muncul cepat -->
+  <script src="https://unpkg.com"></script>
   <script>
-    const SUPABASE_URL = "https://supabase.co";
+    const PROJECT_ID = "clrhkrqoecyyhmabuivs";
+    const SUPABASE_URL = "https://" + PROJECT_ID + ".supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_Hn47r4XkB13Hi1-p09jtbQ_qTaZ9MBb";
-
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const loginView = document.getElementById("login-view");
     const dashboardView = document.getElementById("dashboard-view");
@@ -99,13 +99,6 @@
       alertBox.style.display = "block";
     }
 
-    async function checkSession() {
-      const { data: { session } } = await supabaseClient.auth.getSession();
-      if (session) {
-        showDashboard(session.user);
-      }
-    }
-
     function showDashboard(user) {
       loginView.classList.add("hidden");
       dashboardView.classList.remove("hidden");
@@ -113,8 +106,28 @@
       document.getElementById("admin-uid").textContent = user.id;
     }
 
+    let supabaseClient = null;
+    if (window.supabase && window.supabase.createClient) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    } else {
+      showError("Gagal memuat sistem Supabase. Periksa koneksi internet lalu refresh halaman.");
+    }
+
+    async function checkSession() {
+      if (!supabaseClient) return;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        showDashboard(session.user);
+      }
+    }
+
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!supabaseClient) {
+        showError("Sistem Supabase belum siap. Coba refresh halaman.");
+        return;
+      }
+
       alertBox.style.display = "none";
       loginBtn.disabled = true;
       loginBtn.textContent = "Memeriksa akun...";
@@ -122,23 +135,31 @@
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
 
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-      });
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
 
-      loginBtn.disabled = false;
-      loginBtn.textContent = "Masuk ke Dashboard";
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Masuk ke Dashboard";
 
-      if (error) {
-        showError("Login gagal: " + error.message);
-      } else if (data.user) {
-        showDashboard(data.user);
+        if (error) {
+          showError("Login gagal: " + error.message);
+        } else if (data && data.user) {
+          showDashboard(data.user);
+        }
+      } catch (err) {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Masuk ke Dashboard";
+        showError("Terjadi gangguan jaringan: " + err.message);
       }
     });
 
     logoutBtn.addEventListener("click", async () => {
-      await supabaseClient.auth.signOut();
+      if (supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
       dashboardView.classList.add("hidden");
       loginView.classList.remove("hidden");
       loginForm.reset();

@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Panel | perfectieps.website</title>
-  <!-- Memuat library Supabase JS -->
   <script src="https://jsdelivr.net"></script>
   <style>
     :root {
@@ -34,7 +33,6 @@
     .btn-logout:hover { background: #dc2626; }
     .alert { padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; display: none; }
     .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
-    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
     .hidden { display: none !important; }
     .info-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 14px; margin-top: 12px; }
     .back-link { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); text-decoration: none; }
@@ -42,7 +40,7 @@
 </head>
 <body>
 
-  <!-- TAMPILAN 1: FORM LOGIN ADMIN -->
+  <!-- FORM LOGIN ADMIN -->
   <div id="login-view" class="card">
     <div class="brand">
       <h1>perfectieps.website</h1>
@@ -66,7 +64,7 @@
     <a href="index.html" class="back-link">← Kembali ke Halaman Utama</a>
   </div>
 
-  <!-- TAMPILAN 2: DASHBOARD SETELAH BERHASIL LOGIN -->
+  <!-- DASHBOARD ADMIN -->
   <div id="dashboard-view" class="card hidden">
     <div class="brand">
       <h1>Admin Dashboard</h1>
@@ -84,12 +82,8 @@
   </div>
 
   <script>
-    // =====================================================================
-    // GANTI 2 BARIS DI BAWAH INI DENGAN PROJECT URL & ANON KEY SUPABASE KAMU
-    // (Ambil di Dashboard Supabase -> Project Settings -> API)
-    // =====================================================================
     const SUPABASE_URL = "https://supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_Hn47r4XkB13Hi1-p09jtbQ_qTaZ9MBb";
+    const SUPABASE_ANON_KEY = "sb_publishable_Hn47r4XkB13Hi1-p09jtbQ_qTaZ9MBb";
 
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -105,12 +99,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_Hn47r4XkB13Hi1-p09jtbQ_qTaZ9MBb";
       alertBox.style.display = "block";
     }
 
-    // Cek apakah admin sudah login sebelumnya
     async function checkSession() {
-      if (SUPABASE_URL.includes("TEMPEL_PROJECT_URL")) {
-        showError("⚠️ Konfigurasi belum diisi: Masukkan SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu.");
-        return;
-      }
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session) {
         showDashboard(session.user);
@@ -124,7 +113,6 @@ const SUPABASE_ANON_KEY = "sb_publishable_Hn47r4XkB13Hi1-p09jtbQ_qTaZ9MBb";
       document.getElementById("admin-uid").textContent = user.id;
     }
 
-    // Proses Login saat tombol ditekan
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       alertBox.style.display = "none";
@@ -149,7 +137,6 @@ const SUPABASE_ANON_KEY = "sb_publishable_Hn47r4XkB13Hi1-p09jtbQ_qTaZ9MBb";
       }
     });
 
-    // Proses Logout
     logoutBtn.addEventListener("click", async () => {
       await supabaseClient.auth.signOut();
       dashboardView.classList.add("hidden");
